@@ -141,6 +141,7 @@ a { color: inherit; text-decoration: none; }
   overflow: hidden;
 }
 .thumb.big { border-radius: 10px; margin: 16px 0; font-size: 5rem; }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .g-nasional  { background: linear-gradient(135deg, #c8102e, #7a0a1c); }
 .g-ekonomi   { background: linear-gradient(135deg, #0b8a5f, #06553b); }
 .g-teknologi { background: linear-gradient(135deg, #2563eb, #1e1b6e); }

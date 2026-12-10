@@ -16,6 +16,9 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // Hanya izinkan gambar data: (hasil unggah) atau URL http(s)
+  const safeImg = (u) =>
+    typeof u === "string" && /^(data:image\/(png|jpe?g|webp|gif);base64,|https?:\/\/)/i.test(u) ? u : "";
   const fmtNum = (n) => Number(n || 0).toLocaleString("id-ID");
   const fmtDate = (iso) => new Date(iso).toLocaleString("id-ID", {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
@@ -188,7 +191,7 @@
 
   function persist() {
     if (!WN_DB.saveAll(articles)) {
-      toast("Gagal menyimpan: penyimpanan browser penuh atau diblokir.", true);
+      toast("Gagal menyimpan: penyimpanan browser penuh atau diblokir. Coba gambar yang lebih kecil atau hapus gambar lama.", true);
       return false;
     }
     return true;
@@ -227,7 +230,7 @@
       <tr>
         <td>
           <div class="t-title">
-            <div class="t-ico thumb g-${esc(a.category)}">${esc(a.emoji || "📰")}</div>
+            <div class="t-ico thumb g-${esc(a.category)}">${safeImg(a.image) ? `<img src="${esc(safeImg(a.image))}" alt="" loading="lazy">` : esc(a.emoji || "📰")}</div>
             <div class="t-text"><strong>${esc(a.title)}</strong><small>ID #${esc(a.id)}</small></div>
           </div>
         </td>
@@ -271,6 +274,7 @@
 
   /* ---------- Editor ---------- */
   let editingId = null;
+  let editingImage = ""; // data URL (hasil unggah) atau URL http(s); kosong = tanpa gambar
 
   const pad = (n) => String(n).padStart(2, "0");
   function toLocalInput(iso) {
@@ -296,6 +300,10 @@
     $("fExcerpt").value = a ? a.excerpt : "";
     $("fContent").value = a ? a.content.join("\n\n") : "";
     $("fViews").value = a ? (a.views || 0) : 0;
+    editingImage = a ? safeImg(a.image) : "";
+    $("fImageUrl").value = /^https?:\/\//i.test(editingImage) ? editingImage : "";
+    renderImagePreview();
+    $("imgInfo").textContent = "Gambar diperkecil otomatis (maks. 1200 px) agar muat di penyimpanan browser. Jika kosong, ikon emoji dipakai.";
     setMsg($("editorMsg"), "");
     updateExcerptCount();
     $("editorDlg").showModal();
@@ -303,6 +311,91 @@
   }
 
   $("btnNew").addEventListener("click", () => openEditor(null));
+
+  /* ---------- Gambar berita ---------- */
+  const IMG_MAX_FILE = 10 * 1024 * 1024; // batas file asli: 10 MB
+  const IMG_MAX_W = 1200;                // lebar maksimal setelah diperkecil
+
+  function renderImagePreview() {
+    const box = $("imgPreview");
+    box.querySelectorAll("img").forEach((i) => i.remove());
+    const has = !!editingImage;
+    box.classList.toggle("has-img", has);
+    $("imgPlaceholder").hidden = has;
+    $("btnRemoveImg").hidden = !has;
+    if (has) {
+      const img = document.createElement("img");
+      img.alt = "Pratinjau gambar";
+      img.onerror = () => {
+        img.remove();
+        $("imgPlaceholder").hidden = false;
+        $("imgPlaceholder").textContent = "Gambar tidak dapat dimuat dari URL ini.";
+      };
+      img.src = editingImage;
+      box.appendChild(img);
+    } else {
+      $("imgPlaceholder").textContent = "Belum ada gambar";
+    }
+  }
+
+  // Perkecil dan kompres supaya muat di localStorage (batas ±5 MB)
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const scale = Math.min(1, IMG_MAX_W / img.naturalWidth);
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff"; // latar putih untuk PNG transparan
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("gambar rusak")); };
+      img.src = url;
+    });
+  }
+
+  $("btnPickImg").addEventListener("click", () => $("fImageFile").click());
+
+  $("fImageFile").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    const msg = $("editorMsg");
+    if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) {
+      return setMsg(msg, "Format harus PNG, JPG, WebP, atau GIF.");
+    }
+    if (file.size > IMG_MAX_FILE) return setMsg(msg, "Ukuran file maksimal 10 MB.");
+    try {
+      editingImage = await compressImage(file);
+      $("fImageUrl").value = "";
+      renderImagePreview();
+      const kb = Math.round((editingImage.length * 3) / 4 / 1024);
+      $("imgInfo").textContent = `Gambar siap (±${kb} KB setelah diperkecil). Klik Simpan untuk menerapkan.`;
+      setMsg(msg, "");
+    } catch (_) {
+      setMsg(msg, "Gambar tidak dapat dibaca. Coba file lain.");
+    }
+  });
+
+  $("fImageUrl").addEventListener("input", (e) => {
+    const v = e.target.value.trim();
+    editingImage = /^https?:\/\//i.test(v) ? v : "";
+    renderImagePreview();
+  });
+
+  $("btnRemoveImg").addEventListener("click", () => {
+    editingImage = "";
+    $("fImageUrl").value = "";
+    renderImagePreview();
+  });
 
   $("editorForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -326,7 +419,8 @@
       date: d.toISOString(),
       excerpt,
       content,
-      views: Math.max(0, Math.floor(Number($("fViews").value) || 0))
+      views: Math.max(0, Math.floor(Number($("fViews").value) || 0)),
+      image: editingImage
     };
 
     if (editingId == null) {
@@ -418,6 +512,7 @@
       category: CATS.includes(a.category) ? a.category : CATS[0],
       emoji: Array.from(String(a.emoji || "").trim()).slice(0, 2).join("") || "📰",
       author: String(a.author || "Redaksi").slice(0, 80),
+      image: safeImg(a.image),
       views: Math.max(0, Math.floor(Number(a.views) || 0)),
       date: isNaN(d) ? new Date().toISOString() : d.toISOString(),
       excerpt: String(a.excerpt || content[0] || title).slice(0, 300),

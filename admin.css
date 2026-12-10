@@ -117,6 +117,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
 .dlg-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--border); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
+/* ----- Gambar di editor ----- */
+.img-field { display: flex; flex-direction: column; gap: 10px; }
+.img-preview { width: 100%; max-width: 360px; border: 1px dashed var(--border); border-radius: 10px; background: var(--bg); color: var(--muted); font-size: 0.85rem; }
+.img-preview.has-img { border-style: solid; }
+.img-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
 /* ----- Toast ----- */
 .toast {
   position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);

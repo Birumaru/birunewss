@@ -25,6 +25,14 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const fmtNum = (n) => Number(n || 0).toLocaleString("id-ID");
 const ico = (a) => a.emoji || "📰";
 
+// Hanya izinkan gambar data: (hasil unggah) atau URL http(s)
+const safeImg = (u) =>
+  typeof u === "string" && /^(data:image\/(png|jpe?g|webp|gif);base64,|https?:\/\/)/i.test(u) ? u : "";
+// Isi thumbnail: gambar jika ada, jika tidak emoji
+const thumbInner = (a) => safeImg(a.image)
+  ? `<img src="${esc(safeImg(a.image))}" alt="" loading="lazy">`
+  : esc(ico(a));
+
 function timeAgo(iso) {
   const diff = Math.floor((Date.now() - new Date(iso)) / 1000);
   if (diff < 60) return "baru saja";
@@ -54,7 +62,7 @@ function renderHero(list) {
   const a = list[0];
   els.hero.innerHTML = `
     <div class="hero-card" data-id="${a.id}" tabindex="0" role="button">
-      <div class="thumb g-${esc(a.category)}">${esc(ico(a))}</div>
+      <div class="thumb g-${esc(a.category)}">${thumbInner(a)}</div>
       <div class="hero-body">
         <span class="badge">${esc(a.category)}</span>
         <h1>${esc(a.title)}</h1>
@@ -73,7 +81,7 @@ function renderGrid() {
 
   els.grid.innerHTML = visible.map((a, i) => `
     <article class="card" data-id="${a.id}" tabindex="0" role="button" style="animation-delay:${i * 0.05}s">
-      <div class="thumb g-${esc(a.category)}">${esc(ico(a))}</div>
+      <div class="thumb g-${esc(a.category)}">${thumbInner(a)}</div>
       <div class="card-body">
         <span class="badge">${esc(a.category)}</span>
         <h3>${esc(a.title)}</h3>
@@ -123,7 +131,7 @@ function openArticle(id) {
   $("modalMeta").innerHTML = metaText(a);
   const thumb = $("modalThumb");
   thumb.className = `thumb big g-${a.category}`;
-  thumb.textContent = ico(a);
+  thumb.innerHTML = thumbInner(a);
   $("modalBody").innerHTML = a.content.map((p) => `<p>${esc(p)}</p>`).join("");
   els.modal.hidden = false;
   document.body.style.overflow = "hidden";

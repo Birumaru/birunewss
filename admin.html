@@ -125,6 +125,20 @@
         <textarea id="fContent" rows="9" required></textarea>
         <small class="muted">Pisahkan paragraf dengan satu baris kosong.</small>
 
+        <label>Gambar berita</label>
+        <div class="img-field">
+          <div class="img-preview thumb" id="imgPreview">
+            <span class="muted" id="imgPlaceholder">Belum ada gambar</span>
+          </div>
+          <div class="img-actions">
+            <input type="file" id="fImageFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnPickImg">⬆ Unggah / ganti gambar</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveImg" hidden>✕ Hapus gambar</button>
+          </div>
+          <input type="text" id="fImageUrl" placeholder="atau tempel URL gambar (https://...)" inputmode="url">
+          <small class="muted" id="imgInfo">Gambar diperkecil otomatis (maks. 1200 px) agar muat di penyimpanan browser. Jika kosong, ikon emoji dipakai.</small>
+        </div>
+
         <label for="fViews">Jumlah pembaca</label>
         <input type="number" id="fViews" min="0" step="1" value="0">
 
