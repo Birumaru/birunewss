@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warta Nusantara - Portal Berita Terkini</title>
+  <meta name="description" content="Warta Nusantara: berita terkini seputar nasional, ekonomi, teknologi, olahraga, dan hiburan.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ticker berita terbaru -->
+  <div class="ticker" aria-label="Berita terbaru">
+    <span class="ticker-label">TERBARU</span>
+    <div class="ticker-track">
+      <div class="ticker-content" id="tickerContent"></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-top">
+      <div class="brand">
+        <a href="#" class="logo" id="logoLink">Warta<span>Nusantara</span></a>
+        <p class="date" id="currentDate"></p>
+      </div>
+
+      <form class="search" id="searchForm" role="search">
+        <input type="search" id="searchInput" placeholder="Cari berita..." aria-label="Cari berita">
+        <button type="submit" aria-label="Cari">🔍</button>
+      </form>
+
+      <button class="theme-toggle" id="themeToggle" aria-label="Ganti tema">🌙</button>
+    </div>
+
+    <nav class="container nav" id="categoryNav" aria-label="Kategori berita">
+      <button class="nav-btn active" data-category="semua">Semua</button>
+      <button class="nav-btn" data-category="nasional">Nasional</button>
+      <button class="nav-btn" data-category="ekonomi">Ekonomi</button>
+      <button class="nav-btn" data-category="teknologi">Teknologi</button>
+      <button class="nav-btn" data-category="olahraga">Olahraga</button>
+      <button class="nav-btn" data-category="hiburan">Hiburan</button>
+      <button class="nav-btn" data-category="kesehatan">Kesehatan</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Berita utama -->
+    <section id="heroSection" class="hero" aria-label="Berita utama"></section>
+
+    <div class="layout">
+      <!-- Daftar berita -->
+      <section class="content">
+        <div class="section-head">
+          <h2 id="sectionTitle">Berita Terkini</h2>
+          <span class="count" id="resultCount"></span>
+        </div>
+        <div class="grid" id="newsGrid"></div>
+        <p class="empty" id="emptyState" hidden>Tidak ada berita yang cocok dengan pencarianmu.</p>
+        <div class="load-more-wrap">
+          <button class="btn" id="loadMore">Muat Lebih Banyak</button>
+        </div>
+      </section>
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="widget">
+          <h3>🔥 Terpopuler</h3>
+          <ol class="popular" id="popularList"></ol>
+        </div>
+
+        <div class="widget">
+          <h3>📬 Newsletter</h3>
+          <p class="muted">Dapatkan ringkasan berita pilihan setiap pagi.</p>
+          <form id="newsletterForm" class="newsletter">
+            <input type="email" id="newsletterEmail" placeholder="Alamat email kamu" required>
+            <button class="btn" type="submit">Berlangganan</button>
+            <p class="form-msg" id="newsletterMsg" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="widget">
+          <h3>🏷️ Kategori</h3>
+          <div class="tags" id="tagList"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>Warta Nusantara</strong> &copy; <span id="year"></span>. Seluruh data berita pada halaman ini adalah contoh (dummy) untuk keperluan demo.</p>
+    </div>
+  </footer>
+
+  <!-- Modal baca artikel -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <article class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" data-close aria-label="Tutup">✕</button>
+      <span class="badge" id="modalCategory"></span>
+      <h2 id="modalTitle"></h2>
+      <p class="meta" id="modalMeta"></p>
+      <div class="thumb big" id="modalThumb"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </article>
+  </div>
+
+  <button class="to-top" id="toTop" aria-label="Kembali ke atas" hidden>↑</button>
+
+  <script src="script.js"></script>
+</body>
+</html>
