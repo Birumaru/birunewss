@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin - Warta Nusantara</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+
+  <!-- ============ LOGIN ============ -->
+  <section class="login-view" id="loginView" hidden>
+    <form class="login-card" id="loginForm" autocomplete="on" novalidate>
+      <a class="logo" href="index.html">Warta<span>Nusantara</span></a>
+      <h1>Masuk Admin</h1>
+      <p class="muted">Silakan masuk untuk mengelola berita.</p>
+
+      <label for="loginUser">Username</label>
+      <input type="text" id="loginUser" name="username" autocomplete="username" required autofocus>
+
+      <label for="loginPass">Password</label>
+      <div class="pass-wrap">
+        <input type="password" id="loginPass" name="password" autocomplete="current-password" required>
+        <button type="button" class="pass-toggle" id="passToggle" aria-label="Tampilkan password">👁</button>
+      </div>
+
+      <p class="form-msg err" id="loginMsg" role="alert" aria-live="assertive"></p>
+      <button class="btn block" type="submit" id="loginBtn">Masuk</button>
+
+      <p class="hint" id="defaultHint" hidden>
+        Akun awal: <code>admin</code> / <code>admin123</code>.
+        Segera ganti password setelah masuk (menu Pengaturan).
+      </p>
+      <a class="back-link" href="index.html">← Kembali ke situs</a>
+    </form>
+  </section>
+
+  <!-- ============ APLIKASI ADMIN ============ -->
+  <div id="appView" hidden>
+    <header class="admin-top">
+      <div class="container admin-top-inner">
+        <div class="admin-brand">
+          <a class="logo" href="index.html">Warta<span>Nusantara</span></a>
+          <span class="admin-tag">Admin</span>
+        </div>
+        <div class="admin-actions">
+          <span class="who" id="whoami"></span>
+          <a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener">Lihat Situs ↗</a>
+          <button class="btn btn-ghost btn-sm" id="btnSettings">⚙ Pengaturan</button>
+          <button class="btn btn-sm" id="btnLogout">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <section class="stats" id="stats" aria-label="Ringkasan"></section>
+
+      <section class="panel">
+        <div class="toolbar">
+          <input type="search" id="fSearch" placeholder="Cari judul atau penulis..." aria-label="Cari berita">
+          <select id="fCategory" aria-label="Filter kategori"></select>
+          <button class="btn" id="btnNew">＋ Berita Baru</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Judul</th>
+                <th>Kategori</th>
+                <th>Penulis</th>
+                <th>Tanggal</th>
+                <th class="num">Pembaca</th>
+                <th class="act">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="tblEmpty" hidden>Tidak ada berita yang cocok.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ DIALOG SUNTING ============ -->
+  <dialog id="editorDlg" class="dlg">
+    <form id="editorForm" class="dlg-box" novalidate>
+      <div class="dlg-head">
+        <h2 id="editorTitle">Berita Baru</h2>
+        <button type="button" class="dlg-x" data-close aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="dlg-body">
+        <label for="fTitle">Judul <span class="req">*</span></label>
+        <input type="text" id="fTitle" maxlength="160" required>
+
+        <div class="row2">
+          <div>
+            <label for="fCat">Kategori</label>
+            <select id="fCat"></select>
+          </div>
+          <div>
+            <label for="fEmoji">Ikon (emoji)</label>
+            <input type="text" id="fEmoji" maxlength="4" placeholder="📰">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="fAuthor">Penulis</label>
+            <input type="text" id="fAuthor" maxlength="80" placeholder="Redaksi">
+          </div>
+          <div>
+            <label for="fDate">Tanggal terbit</label>
+            <input type="datetime-local" id="fDate">
+          </div>
+        </div>
+
+        <label for="fExcerpt">Ringkasan <span class="req">*</span> <small id="excerptCount" class="muted"></small></label>
+        <textarea id="fExcerpt" rows="2" maxlength="300" required></textarea>
+
+        <label for="fContent">Isi berita <span class="req">*</span></label>
+        <textarea id="fContent" rows="9" required></textarea>
+        <small class="muted">Pisahkan paragraf dengan satu baris kosong.</small>
+
+        <label for="fViews">Jumlah pembaca</label>
+        <input type="number" id="fViews" min="0" step="1" value="0">
+
+        <p class="form-msg err" id="editorMsg" role="alert"></p>
+      </div>
+
+      <div class="dlg-foot">
+        <button type="button" class="btn btn-ghost" data-close>Batal</button>
+        <button type="submit" class="btn">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ DIALOG PENGATURAN ============ -->
+  <dialog id="settingsDlg" class="dlg">
+    <div class="dlg-box">
+      <div class="dlg-head">
+        <h2>Pengaturan</h2>
+        <button type="button" class="dlg-x" data-close aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="dlg-body">
+        <form id="pwForm" novalidate>
+          <h3>Ubah akun</h3>
+          <label for="pwUser">Username</label>
+          <input type="text" id="pwUser" autocomplete="username" required>
+
+          <label for="pwOld">Password saat ini</label>
+          <input type="password" id="pwOld" autocomplete="current-password" required>
+
+          <label for="pwNew">Password baru (min. 8 karakter)</label>
+          <input type="password" id="pwNew" autocomplete="new-password" required>
+
+          <label for="pwNew2">Ulangi password baru</label>
+          <input type="password" id="pwNew2" autocomplete="new-password" required>
+
+          <p class="form-msg" id="pwMsg" role="alert"></p>
+          <button class="btn" type="submit">Simpan akun</button>
+        </form>
+
+        <hr>
+
+        <h3>Data berita</h3>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btnExport" type="button">⬇ Ekspor JSON</button>
+          <button class="btn btn-ghost" id="btnImport" type="button">⬆ Impor JSON</button>
+          <button class="btn btn-danger" id="btnReset" type="button">↺ Kembalikan data contoh</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <p class="muted small">Ekspor secara berkala untuk cadangan. Data tersimpan di browser ini.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
